@@ -1,0 +1,50 @@
+[2026-06-12 09:34:44 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-12 09:34:44 INFO chrome-native-host] Named pipe created successfully
+[2026-06-12 09:34:44 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-12 09:34:44 INFO chrome-native-host] Entering main message loop
+[2026-06-12 09:34:44 INFO chrome-native-host] Socket server listening for connections
+[2026-06-12 22:51:19 INFO chrome-native-host] Chrome disconnected (EOF received)
+[2026-06-12 22:51:19 INFO chrome-native-host] Shutting down chrome native host
+[2026-06-12 22:51:19 INFO chrome-native-host] Chrome native host stopped
+[2026-06-13 14:34:32 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-06-13 14:34:32 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-13 14:34:32 INFO chrome-native-host] Named pipe created successfully
+[2026-06-13 14:34:32 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-13 14:34:32 INFO chrome-native-host] Entering main message loop
+[2026-06-13 14:34:32 INFO chrome-native-host] Socket server listening for connections
+[2026-06-14 00:52:00 INFO chrome-native-host] Chrome disconnected (EOF received)
+[2026-06-14 00:52:00 INFO chrome-native-host] Shutting down chrome native host
+[2026-06-14 00:52:00 INFO chrome-native-host] Chrome native host stopped
+[2026-06-15 16:00:00 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-06-15 16:00:00 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-15 16:00:00 INFO chrome-native-host] Named pipe created successfully
+[2026-06-15 16:00:00 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-15 16:00:00 INFO chrome-native-host] Entering main message loop
+[2026-06-15 16:00:00 INFO chrome-native-host] Socket server listening for connections
+[2026-06-15 20:31:03 INFO chrome-native-host] Chrome disconnected (EOF received)
+[2026-06-15 20:31:03 INFO chrome-native-host] Shutting down chrome native host
+[2026-06-15 20:31:03 INFO chrome-native-host] Chrome native host stopped
+[2026-06-16 13:12:21 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-06-16 13:12:21 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-16 13:12:21 INFO chrome-native-host] Named pipe created successfully
+[2026-06-16 13:12:21 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-16 13:12:21 INFO chrome-native-host] Entering main message loop
+[2026-06-16 13:12:21 INFO chrome-native-host] Socket server listening for connections
+[2026-06-19 14:35:54 INFO chrome-native-host] Chrome disconnected (EOF received)
+[2026-06-19 14:35:54 INFO chrome-native-host] Shutting down chrome native host
+[2026-06-19 14:35:54 INFO chrome-native-host] Chrome native host stopped
+[2026-06-22 18:52:43 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-06-22 18:52:43 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-22 18:52:43 INFO chrome-native-host] Named pipe created successfully
+[2026-06-22 18:52:43 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-22 18:52:43 INFO chrome-native-host] Entering main message loop
+[2026-06-22 18:52:43 INFO chrome-native-host] Socket server listening for connections
+[2026-06-23 10:24:46 INFO chrome-native-host] Chrome disconnected (EOF received)
+[2026-06-23 10:24:46 INFO chrome-native-host] Shutting down chrome native host
+[2026-06-23 10:24:46 INFO chrome-native-host] Chrome native host stopped
+[2026-06-23 10:37:25 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-06-23 10:37:25 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-23 10:37:25 INFO chrome-native-host] Named pipe created successfully
+[2026-06-23 10:37:25 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-yulylc
+[2026-06-23 10:37:25 INFO chrome-native-host] Entering main message loop
+[2026-06-23 10:37:25 INFO chrome-native-host] Socket server listening for connections
