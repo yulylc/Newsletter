@@ -29,13 +29,17 @@ if not all([GMAIL_USER, GMAIL_APP_PASSWORD, RECIPIENT_EMAIL]):
 LOG_FILE = "newsletter.log"
 logging.basicConfig(level=logging.INFO, filename=LOG_FILE, format="%(asctime)s %(levelname)s %(message)s")
 
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/responses"
-MODEL = "claude-2"  # Ajusta si usas otro modelo con accesso a tools
+ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
+MODEL = "claude-haiku-4-5-20251001"
 RSS_FEEDS = [
-    "https://www.theverge.com/rss/index.xml",
-    "https://techcrunch.com/feed/",
+    "https://blog.n8n.io/rss/",
+    "https://venturebeat.com/ai/feed/",
+    "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "https://huggingface.co/blog/feed.xml",
+    "https://www.deeplearning.ai/the-batch/feed/",
+    "https://zapier.com/blog/feeds/latest/",
     "https://www.technologyreview.com/feed/",
-    "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "https://feeds.arstechnica.com/arstechnica/index",
 ]
 
 def call_anthropic_web_search(query: str, days: int = 7, max_articles: int = 20) -> list:
@@ -50,21 +54,26 @@ def call_anthropic_web_search(query: str, days: int = 7, max_articles: int = 20)
         "If you use a web_search tool, use it. Output only valid JSON." 
     )
 
-    headers = {"Authorization": f"Bearer {ANTHROPIC_API_KEY}", "Content-Type": "application/json"}
+    headers = {
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    }
     payload = {
         "model": MODEL,
-        "input": prompt,
-        # When tools are enabled, the model can call them implicitly if configured in Anthropic account.
+        "max_tokens": 2048,
+        "messages": [{"role": "user", "content": prompt}],
     }
 
     resp = requests.post(ANTHROPIC_API_URL, headers=headers, json=payload, timeout=60)
     resp.raise_for_status()
     data = resp.json()
 
-    # Intentar extraer JSON del campo 'output' o 'completion'
     text = None
     if isinstance(data, dict):
-        text = data.get("output") or data.get("completion") or data.get("text") or json.dumps(data)
+        content = data.get("content", [])
+        if content and isinstance(content, list):
+            text = content[0].get("text", "")
     if not text:
         text = json.dumps(data)
 
@@ -117,13 +126,22 @@ def ask_anthropic_for_summary(articles: list, top_n: int = 5) -> dict:
         "Make summaries short (1-3 sentences) and prioritize novelty and business impact. Output only JSON."
     ).format(top_n=top_n)
 
-    headers = {"Authorization": f"Bearer {ANTHROPIC_API_KEY}", "Content-Type": "application/json"}
-    payload = {"model": MODEL, "input": prompt}
+    headers = {
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": MODEL,
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": prompt}],
+    }
     resp = requests.post(ANTHROPIC_API_URL, headers=headers, json=payload, timeout=60)
     resp.raise_for_status()
     data = resp.json()
 
-    text = data.get("output") or data.get("completion") or json.dumps(data)
+    content = data.get("content", [])
+    text = content[0].get("text", "") if content else json.dumps(data)
     try:
         start = text.index("{")
         end = text.rindex("}") + 1
@@ -147,41 +165,91 @@ def simple_summary_from_articles(articles: list, top_n: int = 5) -> dict:
 
 
 def build_html_email(executive_summary: str, top_items: list) -> str:
-    """Construye un HTML responsivo y simple para el newsletter."""
-    safe_items = "".join([
-        f"<tr><td style='padding:8px;border-bottom:1px solid #eee'><a href=\"{item.get('url')}\">{item.get('title')}</a><br><small>{item.get('summary', item.get('snippet',''))}</small></td></tr>"
-        for item in top_items[:5]
-    ])
+    date_str = datetime.utcnow().strftime("%d %b %Y")
+    week_num = datetime.utcnow().isocalendar()[1]
 
-    html = f"""
-    <!doctype html>
-    <html>
-    <head>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-      <style>
-        body {{ font-family: Arial, sans-serif; margin:0; padding:0; -webkit-text-size-adjust:none; }}
-        .container {{ max-width:680px; margin:0 auto; padding:20px; }}
-        h1 {{ font-size:20px; margin-bottom:4px; }}
-        p.lead {{ color:#555; }}
-        table {{ width:100%; border-collapse:collapse; }}
-        a {{ color:#0066cc; text-decoration:none }}
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <h1>IA Weekly — Resumen ejecutivo</h1>
-        <p class="lead">{executive_summary}</p>
-        <h2>Top noticias</h2>
-        <table>
-          {safe_items}
+    cards = ""
+    for i, item in enumerate(top_items[:5]):
+        title = item.get("title") or "Sin título"
+        url = item.get("url") or "#"
+        summary = item.get("summary") or item.get("snippet") or ""
+        source = item.get("source") or ""
+        badge = f'<span style="display:inline-block;background:#f0f4ff;color:#4f6ef7;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-bottom:10px;letter-spacing:0.3px;">{source}</span>' if source else ""
+        border_top = "border-top:1px solid #eef0f5;" if i > 0 else ""
+        cards += f"""
+        <tr>
+          <td style="padding:22px 0;{border_top}">
+            {badge}
+            <h3 style="margin:0 0 8px 0;font-size:16px;font-weight:700;line-height:1.4;">
+              <a href="{url}" style="color:#1a1a2e;text-decoration:none;">{title}</a>
+            </h3>
+            <p style="margin:0 0 10px 0;font-size:14px;color:#555;line-height:1.6;">{summary[:220]}{"…" if len(summary) > 220 else ""}</p>
+            <a href="{url}" style="font-size:13px;color:#4f6ef7;font-weight:600;text-decoration:none;">Leer más →</a>
+          </td>
+        </tr>"""
+
+    html = f"""<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <title>IA Weekly</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f5f6fa;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:none;">
+
+  <!-- Wrapper -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef0f5;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+
+        <!-- Card -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#ffffff;border-radius:12px 12px 0 0;padding:32px 40px 24px 40px;border-bottom:3px solid #4f6ef7;">
+              <p style="margin:0 0 6px 0;font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6ef7;text-transform:uppercase;">Semana {week_num} · {date_str}</p>
+              <h1 style="margin:0 0 6px 0;font-size:26px;font-weight:800;color:#1a1a2e;letter-spacing:-0.5px;">IA Weekly</h1>
+              <p style="margin:0;font-size:14px;color:#6b7280;">Tu resumen semanal de inteligencia artificial y automatización</p>
+            </td>
+          </tr>
+
+          <!-- Summary box -->
+          <tr>
+            <td style="background:#f0f4ff;padding:20px 40px;">
+              <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">{executive_summary}</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background:#ffffff;border-radius:0 0 12px 12px;padding:8px 40px 32px 40px;">
+
+              <p style="font-size:11px;font-weight:700;letter-spacing:2px;color:#9ba8c0;text-transform:uppercase;margin:28px 0 16px 0;">Top noticias</p>
+
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                {cards}
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 40px;text-align:center;">
+              <p style="margin:0 0 6px 0;font-size:12px;color:#9ba8c0;">Generado automáticamente · {date_str}</p>
+              <p style="margin:0;font-size:12px;color:#c4c9d8;">Fuentes: n8n Blog · VentureBeat AI · TechCrunch AI · Hugging Face · The Batch · Zapier · MIT Tech Review · Ars Technica</p>
+            </td>
+          </tr>
+
         </table>
-        <hr>
-        <p style="font-size:12px;color:#888">Enviado el {date}</p>
-      </div>
-    </body>
-    </html>
-    """.format(date=datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"))
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>"""
     return html
 
 
@@ -259,7 +327,10 @@ def main():
                 articles = fetch_free_rss_articles(RSS_FEEDS, days=7, max_articles=25)
 
         filtered = prioritize_and_filter(articles)
-        summary = ask_anthropic_for_summary(filtered, top_n=5)
+        if USE_FREE_RSS or not ANTHROPIC_API_KEY:
+            summary = simple_summary_from_articles(filtered, top_n=5)
+        else:
+            summary = ask_anthropic_for_summary(filtered, top_n=5)
 
         executive = summary.get("executive_summary") or ""
         top_items = summary.get("top_items") or filtered[:5]
